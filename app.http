@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🍳 Resep Generator — Studi Kasus 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet" />
+    <style>
+        /* === RESET === */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #fff8f0;
+            --surface: #ffffff;
+            --primary: #ff6b35;
+            --primary-hover: #e85520;
+            --accent: #ffbb33;
+            --green: #4caf50;
+            --green-light: #e8f5e9;
+            --text: #2d2d2d;
+            --muted: #888;
+            --border: #ffe0cc;
+            --radius: 16px;
+            --shadow: 0 8px 32px rgba(255, 107, 53, 0.12);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem 4rem;
+            background-image: radial-gradient(circle at 20% 20%, #ffe0cc55 0%, transparent 50%),
+                              radial-gradient(circle at 80% 80%, #fff3cc55 0%, transparent 50%);
+        }
+
+        /* === HEADER === */
+        header { text-align: center; margin-bottom: 2rem; }
+
+        .header-emoji {
+            font-size: 64px;
+            display: block;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 4px 8px rgba(255,107,53,0.3));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        header h1 {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 2.4rem;
+            color: var(--primary);
+            margin-top: 0.5rem;
+            text-shadow: 3px 3px 0px #ffe0cc;
+        }
+
+        header p { color: var(--muted); font-size: 1rem; font-weight: 600; margin-top: 0.25rem; }
+
+        /* === CARD === */
+        .card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .card h2 {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* === FORM === */
+        .form-group { margin-bottom: 1rem; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            background: #fff8f5;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+        }
+
+        /* === CUISINE PILLS === */
+        .cuisine-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .pill {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            background: #fff8f5;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pill:hover { border-color: var(--primary); color: var(--primary); background: #fff3ee; }
+
+        .pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        /* === PORSI COUNTER === */
+        .counter-wrap { display: flex; align-items: center; gap: 12px; }
+
+        .counter-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: #fff8f5;
+            font-size: 22px;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--primary);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            line-height: 1;
+        }
+
+        .counter-btn:hover { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.1); }
+        .counter-btn:active { transform: scale(0.95); }
+
+        .counter-val {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .counter-label { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+
+        /* === GENERATE BUTTON === */
+        .btn-generate {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #ff8c42);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 900;
+            font-family: 'Fredoka One', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 16px rgba(255,107,53,0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.45); }
+        .btn-generate:active { transform: scale(0.98) translateY(0); }
+        .btn-generate:disabled { background: #ddd; color: #aaa; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* === STATUS === */
+        #status { font-size: 0.88rem; margin-top: 0.75rem; min-height: 1.2rem; text-align: center; font-weight: 700; }
+        .status-loading { color: var(--primary); }
+        .status-error { color: #e53e3e; }
+        .status-success { color: var(--green); }
+
+        /* === LOADING ANIMATION === */
+        .loading-pan { text-align: center; padding: 1.5rem 0; display: none; }
+
+        .pan-spin { font-size: 48px; display: inline-block; animation: panShake 0.5s infinite; }
+
+        @keyframes panShake {
+            0% { transform: rotate(-15deg); }
+            25% { transform: rotate(15deg) translateY(-6px); }
+            50% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg) translateY(-6px); }
+            100% { transform: rotate(-15deg); }
+        }
+
+        .loading-dots span {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: dot 1.2s infinite;
+        }
+
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* === RESULT === */
+        #result-card { display: none; }
+
+        .recipe-title {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .cuisine-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: #7a5000;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #fff8f5;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            animation: slideIn 0.3s ease both;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .step-num {
+            min-width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-weight: 900;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-item:nth-child(even) .step-num { background: var(--accent); color: #7a5000; }
+        .step-text { font-size: 0.95rem; line-height: 1.6; font-weight: 600; padding-top: 4px; }
+
+        .btn-reset {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.7rem;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-reset:hover { background: #fff3ee; color: var(--primary); border-color: var(--primary); }
+
+        /* === HISTORY === */
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+
+        .btn-refresh {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: #fff8f5;
+            color: var(--primary);
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-refresh:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .history-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+
+        .history-table th {
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            color: var(--muted);
+            border-bottom: 2px solid var(--border);
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .history-table td {
+            padding: 0.7rem 0.75rem;
+            border-bottom: 1px solid #fff0e6;
+            color: var(--text);
+            vertical-align: top;
+            font-weight: 600;
+        }
+
+        .history-table tr:last-child td { border-bottom: none; }
+        .history-table tr:hover td { background: #fff8f5; }
+
+        .empty-state { text-align: center; color: var(--muted); padding: 2rem 0; font-size: 0.95rem; font-weight: 700; }
+        .empty-state span { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+
+        /* === ERROR BOX === */
+        .error-box {
+            background: #fff5f5;
+            border: 2px solid #fed7d7;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #c53030;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        /* === CONFETTI === */
+        .confetti-wrap {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px; height: 10px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<!-- HEADER -->
+<header>
+    <span class="header-emoji">🍳</span>
+    <h1>Resep Generator</h1>
+    <p>Masukkan bahan, biarkan AI yang masak! ✨</p>
+</header>
+
+<!-- FORM GENERATE -->
+<div class="card" id="form-card">
+    <h2>🥕 Generate Resep Baru</h2>
+
+    <div class="form-group">
+        <label>Bahan-bahan (pisah dengan koma)</label>
+        <input type="text" id="ingredients" placeholder="contoh: ayam, bawang putih, tomat, santan..." />
+    </div>
+
+    <div class="form-group">
+        <label>Jenis Masakan</label>
+        <div class="cuisine-pills">
+            <button class="pill active" data-val="Indonesia" onclick="selectCuisine(this)">🇮🇩 Indonesia</button>
+            <button class="pill" data-val="Western" onclick="selectCuisine(this)">🍝 Western</button>
+            <button class="pill" data-val="Japanese" onclick="selectCuisine(this)">🍱 Japanese</button>
+            <button class="pill" data-val="Chinese" onclick="selectCuisine(this)">🥡 Chinese</button>
+            <button class="pill" data-val="Korean" onclick="selectCuisine(this)">🍜 Korean</button>
+            <button class="pill" data-val="Fusion" onclick="selectCuisine(this)">🌈 Fusion</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Jumlah Porsi</label>
+        <div class="counter-wrap">
+            <button class="counter-btn" onclick="changePorsi(-1)">−</button>
+            <span class="counter-val" id="porsi-val">2</span>
+            <button class="counter-btn" onclick="changePorsi(1)">+</button>
+            <span class="counter-label">porsi</span>
+        </div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="loading-pan" id="loading-pan">
+        <div class="pan-spin">🍳</div>
+        <p style="color:var(--primary); font-weight:800; margin-top:8px;" id="loading-text">Lagi masak resepnya...</p>
+        <div class="loading-dots" style="margin-top:8px;">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <button class="btn-generate" id="btn-generate" onclick="handleGenerate()">🚀 Masakin Resepnya!</button>
+    <div id="status"></div>
+</div>
+
+<!-- HASIL GENERATE -->
+<div class="card" id="result-card">
+    <h2>✅ Hasil Resep</h2>
+    <div class="recipe-title" id="recipe-name"></div>
+    <ol class="steps-list" id="result-list"></ol>
+    <button class="btn-reset" onclick="resetForm()">← Buat Resep Lain</button>
+</div>
+
+<!-- RIWAYAT -->
+<div class="card">
+    <div class="history-header">
+        <h2 style="margin-bottom:0;">📋 Riwayat Tersimpan</h2>
+        <button class="btn-refresh" onclick="loadHistory()">↻ Refresh</button>
+    </div>
+    <div id="history-container">
+        <div class="empty-state"><span>📭</span>Klik Refresh untuk memuat riwayat.</div>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "";
+    let selectedCuisine = "Indonesia";
+    let porsi = 2;
+
+    const loadingMsgs = [
+        "Lagi masak resepnya...",
+        "Nyiapin bumbu rahasia... 🧄",
+        "Chef AI lagi beraksi! 👨‍🍳",
+        "Hampir matang, sabar ya! 🔥"
+    ];
+    let loadingInterval;
+
+    function selectCuisine(btn) {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCuisine = btn.dataset.val;
+    }
+
+    function changePorsi(delta) {
+        porsi = Math.min(20, Math.max(1, porsi + delta));
+        document.getElementById('porsi-val').textContent = porsi;
+    }
+
+    function setStatus(msg, type = "") {
+        const el = document.getElementById("status");
+        el.textContent = msg;
+        el.className = type ? `status-${type}` : "";
+    }
+
+    function showError(msg) {
+        const box = document.getElementById('error-box');
+        box.textContent = "⚠️ " + msg;
+        box.style.display = 'block';
+        setTimeout(() => box.style.display = 'none', 3000);
+    }
+
+    function spawnConfetti() {
+        const wrap = document.getElementById('confetti-wrap');
+        const colors = ['#ff6b35','#ffbb33','#4caf50','#e91e63','#2196f3','#9c27b0'];
+        for (let i = 0; i < 60; i++) {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            el.style.animationDelay = Math.random() * 0.5 + 's';
+            el.style.width = el.style.height = (Math.random() * 8 + 6) + 'px';
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+    }
+
+    async function handleGenerate() {
+        const ingredients = document.getElementById("ingredients").value.trim();
+        if (!ingredients) return showError("Bahan-bahan tidak boleh kosong!");
+        if (!porsi || porsi < 1) return showError("Jumlah porsi harus lebih dari 0!");
+
+        const btn = document.getElementById("btn-generate");
+        btn.disabled = true;
+        document.getElementById("loading-pan").style.display = "block";
+        document.getElementById("result-card").style.display = "none";
+        setStatus("");
+
+        let msgIdx = 0;
+        loadingInterval = setInterval(() => {
+            msgIdx = (msgIdx + 1) % loadingMsgs.length;
+            document.getElementById("loading-text").textContent = loadingMsgs[msgIdx];
+        }, 1800);
+
+        try {
+            const res = await fetch(`${BASE_URL}/recipes/generate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ingredients, cuisine_type: selectedCuisine, portions: porsi })
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || "Request gagal");
+            }
+
+            const data = await res.json();
+            clearInterval(loadingInterval);
+            document.getElementById("loading-pan").style.display = "none";
+            renderResults(data);
+            setStatus(`✅ Resep berhasil dibuat! Selamat memasak 🎉`, "success");
+            spawnConfetti();
+            loadHistory();
+
+        } catch (err) {
+            clearInterval(loadingInterval);
+            document.getElementById("loading-pan").style.display = "none";
+            setStatus(`❌ Error: ${err.message}`, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function renderResults(data) {
+        const list = document.getElementById("result-list");
+        const nameEl = document.getElementById("recipe-name");
+
+        list.innerHTML = "";
+        nameEl.innerHTML = `${data.name} <span class="cuisine-badge">${selectedCuisine} · ${porsi} porsi</span>`;
+
+        data.steps.forEach((step, i) => {
+            const li = document.createElement("li");
+            li.className = "step-item";
+            li.style.animationDelay = `${i * 0.08}s`;
+            li.innerHTML = `<div class="step-num">${i + 1}</div><div class="step-text">${step}</div>`;
+            list.appendChild(li);
+        });
